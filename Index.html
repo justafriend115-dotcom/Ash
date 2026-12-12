@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASH - Local-First AI Assistant</title>
+    <meta name="description" content="A voice-first AI that runs on your laptop. No cloud APIs, no data harvesting.">
+    
+    <!-- Fonts: Space Grotesk for headings, IBM Plex Sans for body. No Inter. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Unvibe Rules Applied: Flat colors, no gradients, strict contrast */
+
+        :root {
+            --bg-color: #f7f7f5; /* Warm off-white, not stark white */
+            --text-main: #111111; /* Near black for high contrast */
+            --text-muted: #45484d; /* Passes WCAG AA contrast on off-white */
+            --accent: #0055ff; /* One accent color, used rarely */
+            --border-color: #d1d1d1;
+            --surface-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Navbar */
+        nav {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-mark {
+            width: 1.5rem;
+            height: 1.5rem;
+            background-color: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            border-radius: 4px; /* Subtle, not a pill */
+        }
+
+        .nav-cta {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 2px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 6rem 0 5rem;
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        /* The one creative highlight: an ink swipe behind a word */
+        .highlight {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            bottom: 4px;
+            width: 105%;
+            height: 16px;
+            background-color: var(--accent);
+            z-index: -1;
+            opacity: 0.2;
+            transform: rotate(-1deg);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            min-height: 44px; /* Accessibility rule */
+        }
+
+        .btn-primary {
+            background-color: var(--text-main);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-main);
+        }
+
+        /* Facts Section (Replaces the 3 emoji cards) */
+        .facts {
+            padding: 4rem 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .facts-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 3rem;
+            }
+        }
+
+        .fact-item h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .fact-item p {
+            font-size: 0.9375rem;
+            color: var(--text-muted);
+        }
+
+        /* Architecture Section */
+        .architecture {
+            padding: 5rem 0;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .architecture h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .architecture p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        /* Replaces middot pills with a real table */
+        .tech-table {
+            width: 100%;
+            max-width: 600px;
+            border-collapse: collapse;
+            font-size: 0.9375rem;
+        }
+
+        .tech-table td {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tech-table td:first-child {
+            font-weight: 600;
+            width: 40%;
+            color: var(--text-main);
+        }
+
+        .tech-table td:last-child {
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 768px) {
+            footer {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+        
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1rem;
+        }
+        
+        .footer-links a:hover {
+            color: var(--text-main);
+            text-decoration: underline;
+        }
+
+        /* Accessibility */
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- NAVBAR -->
+        <nav>
+            <div class="logo">
+                <div class="logo-mark">A</div>
+                ASH
+            </div>
+            <!-- Replace # with your GitHub or Demo link -->
+            <a href="#" class="nav-cta">Read the Spec</a>
+        </nav>
+
+        <!-- HERO -->
+        <header class="hero">
+            <h1>Your AI. Your data.<br>Your <span class="highlight">laptop</span>.</h1>
+            <p>ASH is a voice-first AI assistant that processes memory, voice, and vision entirely on-device. No cloud APIs. No data harvesting. No internet required.</p>
+            <div class="hero-actions">
+                <!-- Replace # with your YouTube/Loom video link -->
+                <a href="#" class="btn btn-primary">Watch the 90-second demo</a>
+                <a href="#architecture" class="btn btn-secondary">View architecture</a>
+            </div>
+        </header>
+
+        <!-- FACTS (Replaces the generic 3 cards) -->
+        <section class="facts">
+            <div class="facts-grid">
+                <div class="fact-item">
+                    <h3>Zero API dependencies</h3>
+                    <p>Routes to local Ollama instances running Qwen models. When the internet drops, ASH keeps working.</p>
+                </div>
+                <div class="fact-item">
+                    <h3>7-day encrypted buffer</h3>
+                    <p>Speech-to-text is processed locally. Sensitive spans are moved to an encrypted vault, not a server.</p>
+                </div>
+                <div class="fact-item">
+                    <h3>Local vision inference</h3>
+                    <p>Point your camera at an engine or a whiteboard. The vision model runs on your machine, not in a data center.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARCHITECTURE -->
+        <section id="architecture" class="architecture">
+            <div class="container" style="padding: 0;">
+                <h2>DeepTech Architecture</h2>
+                <p>Built for environments with poor connectivity and high privacy requirements. A custom Python FastAPI brain manages the routing, memory extraction, and tool execution.</p>
+                
+                <table class="tech-table">
+                    <tr>
+                        <td>Core Brain</td>
+                        <td>Python / FastAPI / SQLite / ChromaDB</td>
+                    </tr>
+                    <tr>
+                        <td>Client Apps</td>
+                        <td>React Native (Android) / PWA (iOS)</td>
+                    </tr>
+                    <tr>
+                        <td>Inference Engine</td>
+                        <td>Ollama (local) / Groq (optional fallback)</td>
+                    </tr>
+                    <tr>
+                        <td>Networking</td>
+                        <td>Tailscale (zero open ports, HTTPS)</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div>&copy; 2026 ASH. Built for GETAccelerated Cohort 5.</div>
+            <div class="footer-links">
+                <!-- Replace with your actual email -->
+                <a href="mailto:founder@example.com">Contact Founder</a>
+                <a href="#">GitHub</a>
+            </div>
+        </footer>
+    </div>
+
+</body>
+</html>
